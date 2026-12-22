@@ -19,11 +19,24 @@ Katalog contoh berisi menu coffee shop dengan foto lokal. Halaman Kasir POS meny
 
 Data contoh lama yang sudah memiliki riwayat dipertahankan sebagai persediaan di luar POS. Pengaturan **Tampilkan di POS** dapat diubah melalui formulir barang.
 
-## Vercel
+## Vercel dan Neon
 
-Deployment Vercel membangun versi demo dengan penyimpanan browser. Setiap browser memiliki data sendiri dan penghapusan data browser menghapus riwayat demo. Untuk operasional bersama, diperlukan backend database terpusat. Jalankan lokal dengan `npm run dev` untuk menggunakan SQLite.
+Frontend React di Vercel memanggil Vercel Functions di `api/state.js` dan `api/action.js`. Keduanya menyimpan data ke PostgreSQL Neon menggunakan `DATABASE_URL`.
 
-Frontend menggunakan React, TypeScript, dan Vite. Jalankan `npm run dev` untuk server pengembangan dengan pembaruan antarmuka otomatis. Backend dan database SQLite tetap menggunakan Node.js.
+1. Buat proyek dan database di [Neon](https://console.neon.tech), lalu salin connection string PostgreSQL.
+2. Tambahkan `DATABASE_URL` pada Project Settings → Environment Variables di Vercel (Production, Preview, dan Development), atau hubungkan database Neon melalui integrasi Vercel.
+3. Deploy proyek. Tabel dibuat otomatis saat API pertama kali dipanggil.
+
+```powershell
+vercel
+vercel --prod
+```
+
+Skema dan data contoh awal (`coffeeMenu` serta transaksi 7 hari terakhir) juga dibuat otomatis saat pertama kali terhubung. Atur `DEMO_DATA=0` di environment Vercel sebelum pemakaian pertama jika ingin mulai dengan database kosong. `DATABASE_URL` dan variabel lain tidak boleh di-commit; contoh tersedia di `.env.example`.
+
+Mode demo penyimpanan browser hanya aktif jika `VITE_BROWSER_STORAGE=1` diset saat build. Mode ini tidak memakai Neon.
+
+Frontend menggunakan React, TypeScript, dan Vite. Jalankan `npm run dev` untuk server pengembangan lokal dengan SQLite dan pembaruan antarmuka otomatis. Backend lokal tetap menggunakan Node.js dan SQLite.
 
 ```powershell
 npm run build
